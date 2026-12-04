@@ -281,6 +281,16 @@
   background-color: var(--color-delete-hover-background);
   color: var(--color-delete-hover-foreground);
 }
+/* Keep-writing shades: equal lightness offsets darken both states a little while
+   staying lighter than the delete-confirm button's respective shades. */
+.notepad-discard-keep {
+  --discard-keep-bg: oklab(from var(--color-sakura-100) calc(l - 0.026) a b / 0.7);
+  --discard-keep-bg-hover: oklab(from var(--color-sakura-200) calc(l - 0.018) a b);
+  background-color: var(--discard-keep-bg);
+}
+.notepad-discard-keep:hover {
+  background-color: var(--discard-keep-bg-hover);
+}
 .playlist-drag-overlay { background: transparent; border: none; pointer-events: none; }
 .playlist-song-selected {
   background: color-mix(in oklab, var(--playlist-tint) 35%, var(--background));

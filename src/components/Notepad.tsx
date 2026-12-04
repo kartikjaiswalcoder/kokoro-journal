@@ -579,7 +579,7 @@ export default function Notepad({
           </AlertDialog.Description>
           <div className="mt-5 flex flex-col gap-2">
             <AlertDialog.Cancel asChild>
-              <Button variant="ghost" className="rounded-full bg-sakura-100/70 text-sakura-600 hover:bg-sakura-200 hover:text-sakura-700">
+              <Button variant="ghost" className="notepad-discard-keep rounded-full text-sakura-600 hover:text-sakura-700">
                 Keep writing
               </Button>
             </AlertDialog.Cancel>
