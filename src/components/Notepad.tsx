@@ -584,7 +584,7 @@ export default function Notepad({
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button variant="ghost" onClick={onClose} className="rounded-full text-charcoal/50 hover:bg-rose-100/55 hover:text-rose-500">
+              <Button variant="ghost" onClick={onClose} className="rounded-full text-charcoal/50 hover:bg-rose-100/40 hover:text-rose-500">
                 Discard
               </Button>
             </AlertDialog.Action>
