@@ -54,6 +54,9 @@ export default function Calendar({
       if (event.key === "Enter") {
         if (!showSel || !selectedKey) return;
         event.preventDefault();
+        // Drop focus so a held Enter can't press a focused button behind
+        // whatever opens (notepad or future-day notice).
+        (document.activeElement as HTMLElement | null)?.blur?.();
         onOpen(selectedKey);
         return;
       }
