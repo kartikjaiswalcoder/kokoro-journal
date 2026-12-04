@@ -30,6 +30,12 @@ export default function FutureDayNotice({
   useEffect(() => {
     let closeTimer: ReturnType<typeof setTimeout> | null = null;
     let held = false;
+    // The Enter that opened this notice may still be down. Ignore Enter until
+    // it has been released (or a genuinely new press arrives), and drop focus
+    // so no focused button underneath can be activated by the held key.
+    let armed = false;
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const mountedAt = performance.now();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -38,22 +44,24 @@ export default function FutureDayNotice({
         e.preventDefault();
         // Only a fresh press counts: auto-repeat from the Enter that opened
         // this notice (still held down) is ignored until the key is released.
-        if (held || e.repeat) return;
+        if (held || e.repeat || !armed && e.timeStamp - mountedAt < 50) return;
+        armed = true;
         held = true;
         setPressed(true);
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || !held) return;
+      if (e.key !== "Enter") return;
+      if (!held) { armed = true; e.preventDefault(); return; }
       e.preventDefault();
       held = false;
       closeTimer = setTimeout(() => closeRef.current(), 80);
     };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
       if (closeTimer) clearTimeout(closeTimer);
     };
   }, []);
@@ -88,7 +96,11 @@ export default function FutureDayNotice({
           Your future page is still unfolding.
         </p>
         <button
-          onClick={guardedClose}
+          onClick={(e) => {
+            // Keyboard-made clicks (detail 0) are handled by the Enter logic above.
+            if (e.detail === 0) return;
+            guardedClose();
+          }}
           className={`mt-5 rounded-full text-sakura-700 px-5 py-2 text-sm font-semibold hover:bg-sakura-200 active:bg-sakura-200 active:scale-95 transition-all ${
             pressed ? "bg-sakura-200 scale-95" : "bg-sakura-100"
           }`}
