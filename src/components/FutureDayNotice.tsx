@@ -44,7 +44,8 @@ export default function FutureDayNotice({
         e.preventDefault();
         // Only a fresh press counts: auto-repeat from the Enter that opened
         // this notice (still held down) is ignored until the key is released.
-        if (held || e.repeat || !armed && e.timeStamp - mountedAt < 50) return;
+        // The ~220ms mount shield also swallows the trailing Enter of a quick double Enter.
+        if (held || e.repeat || performance.now() - mountedAt < 220) return;
         armed = true;
         held = true;
         setPressed(true);

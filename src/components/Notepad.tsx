@@ -38,8 +38,23 @@ export default function Notepad({
   // Brief mount guard so a double-click's trailing click on the calendar can't land in the notepad.
   const [shielded, setShielded] = useState(true);
   useEffect(() => {
-    const t = window.setTimeout(() => setShielded(false), 220);
-    return () => window.clearTimeout(t);
+    const mountedAt = performance.now();
+    // Same shield for keys: the trailing Enter of a quick double Enter is swallowed.
+    const swallowEnter = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && performance.now() - mountedAt < 220) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("keydown", swallowEnter, true);
+    const t = window.setTimeout(() => {
+      setShielded(false);
+      window.removeEventListener("keydown", swallowEnter, true);
+    }, 220);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", swallowEnter, true);
+    };
   }, []);
   const existing = getEntry(dateKey);
   const savedPhotos = existing?.photos ?? [];
