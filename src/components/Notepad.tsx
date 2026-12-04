@@ -599,7 +599,7 @@ export default function Notepad({
             <SakuraBlossom size={22} className="absolute top-3 right-3 text-sakura-200" />
             <p className="text-[15px] font-semibold text-charcoal">Delete this moment permanently?</p>
             <div className="mt-5 flex flex-col gap-2">
-              <button onClick={handleDelete} className="rounded-full bg-rose-200 text-rose-700 px-4 py-2 text-sm font-semibold hover:bg-rose-300 transition-colors">
+              <button onClick={handleDelete} className="rounded-full bg-[color-mix(in_oklab,var(--color-rose-200),white_15%)] text-rose-700 px-4 py-2 text-sm font-semibold hover:bg-[color-mix(in_oklab,var(--color-rose-300),white_15%)] transition-colors">
                 Delete
               </button>
               <button onClick={() => setConfirmDelete(false)} className="rounded-full px-4 py-2 text-sm font-medium text-charcoal/50 hover:bg-sakura-50 transition-colors">
