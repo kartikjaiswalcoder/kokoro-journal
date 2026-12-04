@@ -36,7 +36,9 @@ export default function FutureDayNotice({
         closeRef.current();
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (held) return;
+        // Only a fresh press counts: auto-repeat from the Enter that opened
+        // this notice (still held down) is ignored until the key is released.
+        if (held || e.repeat) return;
         held = true;
         setPressed(true);
       }
