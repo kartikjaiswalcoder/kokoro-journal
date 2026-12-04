@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock } from "lucide-react";
 import { SakuraBlossom } from "./Decor";
 import { formatLongDate } from "@/lib/dates";
@@ -11,18 +11,62 @@ export default function FutureDayNotice({
   onClose: () => void;
 }) {
   const [hide, setHide] = useState(false);
+  // Brief mount guard so a double-click's second click can't dismiss the notice instantly.
+  const [shielded, setShielded] = useState(true);
+  const [pressed, setPressed] = useState(false);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
     const t = setTimeout(() => setHide(true), 10);
-    return () => clearTimeout(t);
+    const g = setTimeout(() => setShielded(false), 220);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(g);
+    };
   }, []);
 
+  // Enter presses "Okay" (visible pressed state, ~80ms feedback); Escape closes at once.
+  useEffect(() => {
+    let closeTimer: ReturnType<typeof setTimeout> | null = null;
+    let held = false;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (held) return;
+        held = true;
+        setPressed(true);
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || !held) return;
+      e.preventDefault();
+      held = false;
+      closeTimer = setTimeout(() => closeRef.current(), 80);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      if (closeTimer) clearTimeout(closeTimer);
+    };
+  }, []);
+
+  const guardedClose = () => {
+    if (!shielded) onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 select-none [-webkit-touch-callout:none]">
       <div
         className={`absolute inset-0 bg-charcoal/30 backdrop-blur-sm transition-opacity duration-300 ${
           hide ? "opacity-100" : "opacity-0"
         }`}
-        onClick={onClose}
+        onClick={guardedClose}
       />
       <div
         className={`relative w-full max-w-sm rounded-3xl bg-white border-2 border-sakura-100 shadow-paper px-6 py-7 text-center transition-all duration-300 ${
@@ -42,8 +86,10 @@ export default function FutureDayNotice({
           Your future page is still unfolding.
         </p>
         <button
-          onClick={onClose}
-          className="mt-5 rounded-full bg-sakura-100 text-sakura-700 px-5 py-2 text-sm font-semibold hover:bg-sakura-200 transition-colors"
+          onClick={guardedClose}
+          className={`mt-5 rounded-full text-sakura-700 px-5 py-2 text-sm font-semibold hover:bg-sakura-200 active:bg-sakura-200 active:scale-95 transition-all ${
+            pressed ? "bg-sakura-200 scale-95" : "bg-sakura-100"
+          }`}
         >
           Okay
         </button>

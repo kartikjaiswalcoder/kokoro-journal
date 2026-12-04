@@ -35,6 +35,12 @@ export default function Notepad({
 }) {
   const generateSummaryFn = useServerFn(generateSummary);
   useStore();
+  // Brief mount guard so a double-click's trailing click on the calendar can't land in the notepad.
+  const [shielded, setShielded] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setShielded(false), 220);
+    return () => window.clearTimeout(t);
+  }, []);
   const existing = getEntry(dateKey);
   const savedPhotos = existing?.photos ?? [];
   // Photos are part of the page's draft: adding or removing one only sticks after Save.
@@ -365,8 +371,19 @@ export default function Notepad({
   return (
     <div
       data-mood-theme={theme}
-      className={`mood-scope fixed inset-0 z-50 overflow-y-auto scrollbar-soft ${shifting ? "mood-shifting" : ""}`}
+      className={`mood-scope fixed inset-0 z-50 overflow-y-auto scrollbar-soft select-none [-webkit-touch-callout:none] ${shifting ? "mood-shifting" : ""}`}
     >
+      {/* Absorbs the trailing click of a calendar double-click for a moment after opening. */}
+      {shielded && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[100]"
+          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+        />
+      )}
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-charcoal/30 backdrop-blur-sm animate-fadeIn"
@@ -439,7 +456,7 @@ export default function Notepad({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Take a breath. There's no right way to write here…"
-              className="journal-lines w-full min-h-[294px] resize-none bg-transparent outline-none text-charcoal font-sans text-[15px] leading-[34px] placeholder:text-charcoal/30"
+              className="journal-lines select-text [-webkit-touch-callout:default] w-full min-h-[294px] resize-none bg-transparent outline-none text-charcoal font-sans text-[15px] leading-[34px] placeholder:text-charcoal/30"
               style={{
                 backgroundAttachment: "local",
               }}

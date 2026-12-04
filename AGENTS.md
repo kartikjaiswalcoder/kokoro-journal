@@ -31,7 +31,7 @@ use the editor.
 
 
 - Kokoro journal data (journal_entries, app_settings, profiles) is per-user, enforced by RLS on user_id/id = auth.uid(); the home route is client-only and shows sign-in until a session exists.
-- Calendar owns date-key navigation; its parent enables it only on the journal with no open popup, keeping keyboard input isolated from other views and editors.
+- Calendar owns date-key navigation (selector always visible); its parent enables it only on the journal with no open popup, keeping keyboard input isolated from other views and editors.
 - Notepad close requests share a controlled Radix discard alert rendered inside the mood scope without a portal, so all close paths preserve drafts and inherit the active theme.
 - Journal summaries call Gemini with the official Google SDK in a server-only helper using the GEMINI_API_KEY secret, with a fast-model fallback on timeout; authenticated RPC protects the key.
 - Summary length limits are computed and validated in the server helper, including estimated lines for unbroken paragraphs, so brevity does not depend on device width.
@@ -60,3 +60,6 @@ use the editor.
 - The per-device notification invite uses shouldOfferDevicePrompt (reminder-schedule) with a per-account, per-device localStorage dismissal; it only shows where permission is still 'default'.
 - Photo signed URLs (7-day) are prefetched for every cached entry when src/lib/photos.ts loads and on each store change, persisted in localStorage so links (and the browser image cache) are reused across visits, and each image is pre-decoded once its link is known; sign-out clears the stored links.
 - Entry sort orders (newest/oldest/recently updated) live in the pure entry-sort module; each list keeps its own sort state so search and sort never reset each other.
+- Notepad and FutureDayNotice absorb pointer input for ~220ms after mount so a calendar double-click's trailing click never selects text or triggers buttons; opening itself is never delayed.
+- The calendar selector stays visible once shown (no click-away hiding) so it always marks the last selected day.
+- Notepad chrome is select-none; only the writing textarea is selectable.

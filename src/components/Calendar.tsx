@@ -43,16 +43,6 @@ export default function Calendar({
   const clearHold = () => { if (holdRef.current.timer) clearTimeout(holdRef.current.timer); holdRef.current.timer = null; };
   useEffect(() => clearHold, []);
 
-  // Hide the selection outline when clicking anywhere that isn't a date tile.
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Element | null;
-      if (!t?.closest?.("[data-day-tile]")) setShowSel(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, []);
-
   useEffect(() => {
     if (!keyboardEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {

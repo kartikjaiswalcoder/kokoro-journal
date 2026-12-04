@@ -44,25 +44,16 @@ test("a weekly move that would cross the month stays put", () => {
   expect(onSelect).toHaveBeenCalledWith("2026-11-03");
 });
 
-test("keys restore navigation after the selection was hidden", () => {
-  const onSelect = mount();
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole("button", { name: "2026-11-03" }).getAttribute("aria-pressed")).toBe("false");
-  fireEvent.keyDown(document.body, { key: "d" });
-  expect(onSelect).toHaveBeenCalledWith("2026-11-03");
-  expect(screen.getByRole("button", { name: "2026-11-03" }).getAttribute("aria-pressed")).toBe("true");
-});
-
-test("a hidden selection spawns on today in the current month without moving", () => {
+test("clicking outside the calendar keeps the selector on the selected date", () => {
   const onSelect = mount(true, 10, "2026-11-20");
   fireEvent.pointerDown(document.body);
+  expect(screen.getByRole("button", { name: "2026-11-20" }).getAttribute("aria-pressed")).toBe("true");
   fireEvent.keyDown(document.body, { key: "d" });
-  expect(onSelect).toHaveBeenCalledWith("2026-11-03");
+  expect(onSelect).toHaveBeenCalledWith("2026-11-21");
 });
 
-test("a hidden selection spawns on the month's first day in another month", () => {
+test("a selection outside the open month spawns on its first day", () => {
   const onSelect = mount(true, 11, "2026-11-20");
-  fireEvent.pointerDown(document.body);
   fireEvent.keyDown(document.body, { key: "d" });
   expect(onSelect).toHaveBeenCalledWith("2026-12-01");
 });
@@ -95,13 +86,13 @@ test("enter opens the notepad of the date the selector is on", () => {
   fireEvent.keyDown(document.body, { key: "Enter" });
   expect(onOpen).toHaveBeenCalledWith("2026-11-03");
   cleanup();
-  const hiddenOpen = vi.fn();
+  const afterOutside = vi.fn();
   render(<Calendar year={2026} month0={10} selectedKey="2026-11-03"
     onPrev={() => {}} onNext={() => {}} onToday={() => {}}
-    onOpen={hiddenOpen} onSelect={() => {}} keyboardEnabled={true} />);
+    onOpen={afterOutside} onSelect={() => {}} keyboardEnabled={true} />);
   fireEvent.pointerDown(document.body);
   fireEvent.keyDown(document.body, { key: "Enter" });
-  expect(hiddenOpen).not.toHaveBeenCalled();
+  expect(afterOutside).toHaveBeenCalledWith("2026-11-03");
 });
 
 test("typing and inactive journal views do not move dates", () => {
