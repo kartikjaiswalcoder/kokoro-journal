@@ -74,7 +74,7 @@ export default function Reflections({ onOpen }: { onOpen: (key: string) => void 
                   {formatReflectionDate(e.entry_date)}
                 </span>
               </div>
-              <p className="text-sm text-charcoal/75 leading-relaxed italic">
+              <p className="text-sm text-charcoal/75 leading-relaxed italic line-clamp-2">
                 "{e.ai_summary}"
               </p>
             </Button>
