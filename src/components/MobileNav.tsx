@@ -19,7 +19,7 @@ export default function MobileNav({
   return (
     <div className="md:hidden sticky top-0 z-30 bg-ivory-50/90 backdrop-blur-md border-b border-sakura-100">
       <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 select-none [-webkit-touch-callout:none]">
           <span className="grid place-items-center w-9 h-9 rounded-xl bg-sakura-100 text-sakura-500">
             <SakuraBlossom size={20} className="text-sakura-500" />
           </span>

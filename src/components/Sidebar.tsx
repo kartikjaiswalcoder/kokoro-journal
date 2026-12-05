@@ -19,7 +19,7 @@ export default function Sidebar({
 
   return (
     <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-sakura-100 bg-ivory-50/70 backdrop-blur-sm px-5 py-7">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 select-none [-webkit-touch-callout:none]">
         <span className="grid place-items-center w-11 h-11 rounded-2xl bg-sakura-100 text-sakura-500 shadow-soft">
           <SakuraBlossom size={26} className="text-sakura-500" />
         </span>
