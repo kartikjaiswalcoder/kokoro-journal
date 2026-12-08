@@ -10,7 +10,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     update: (payload: unknown) => { update(payload); return { eq: () => ({ select: () => ({ single }) }) }; },
   }) },
 }));
-import { refreshFromServer, saveAISummary, saveEntry, getEntry } from "@/lib/store";
+import { refreshFromServer, saveAISummary, saveEntry, getEntry, isSummaryStale } from "@/lib/store";
 import Reflections from "@/components/Reflections";
 import Notepad from "@/components/Notepad";
 import type { JournalEntry } from "@/types";
@@ -84,13 +84,32 @@ describe("Shared saved summaries", () => {
     expect(getEntry(savedRow.entry_date)?.ai_summary).toBe(savedRow.ai_summary);
   });
 
-  it("clears the summary when only the mood changes", async () => {
-    await loadRow();
-    const changed = { ...savedRow, mood: "calm" as const, ai_summary: null, ai_summary_created_at: null };
+  it.each([null, "happy"] as const)("preserves the reflection when mood changes from %s to calm, but regenerates only on request", async (previousMood) => {
+    const row = { ...savedRow, entry_date: previousMood === null ? "2026-10-03" : "2026-10-04", mood: previousMood };
+    await loadRow(row);
+    const changed = { ...row, mood: "calm" as const, updated_at: "2026-12-08T04:32:00Z" };
     single.mockResolvedValue({ data: changed, error: null });
-    await saveEntry(savedRow.entry_date, savedRow.content, "calm");
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ ai_summary: null, ai_summary_created_at: null }));
-    expect(getEntry(savedRow.entry_date)?.ai_summary).toBeNull();
+    render(<Reflections onOpen={() => {}} />);
+    await act(async () => { await saveEntry(row.entry_date, savedRow.content, "calm"); });
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ mood: "calm" }));
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty("ai_summary");
+    expect(update.mock.calls[0]?.[0]).not.toHaveProperty("ai_summary_created_at");
+    expect(getEntry(row.entry_date)?.ai_summary).toBe(savedRow.ai_summary);
+    expect(getEntry(row.entry_date)?.ai_summary_created_at).toBe(savedRow.ai_summary_created_at);
+    expect(isSummaryStale(row.entry_date)).toBe(true);
+    expect(screen.getByText(`"${savedRow.ai_summary}"`)).toBeInTheDocument();
+    render(<Notepad dateKey={row.entry_date} onClose={() => {}} />);
+    expect(generate).not.toHaveBeenCalled();
+    generate.mockResolvedValue({ summary: "A newly calm reflection." });
+    fireEvent.click(screen.getByRole("button", { name: "AI Summary" }));
+    await screen.findByText("A newly calm reflection.");
+    expect(generate).toHaveBeenCalledWith({ data: { entry: savedRow.content, mood: "calm" } });
+    expect(getEntry(row.entry_date)?.ai_summary).toBe(savedRow.ai_summary);
+    expect(screen.getByText(`"${savedRow.ai_summary}"`)).toBeInTheDocument();
+    single.mockResolvedValue({ data: { ...changed, ai_summary: "A newly calm reflection." }, error: null });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(getEntry(row.entry_date)?.ai_summary).toBe("A newly calm reflection."));
+    expect(screen.getByText('"A newly calm reflection."')).toBeInTheDocument();
   });
 
   it("sends the notepad mood and prevents duplicate rapid summary requests", async () => {

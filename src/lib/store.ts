@@ -250,7 +250,8 @@ export function saveEntry(
   const nextPhotos = photos ? photos.slice(0, MAX_DAY_PHOTOS) : undefined;
   const photoPatch = nextPhotos ? { photos: nextPhotos } : {};
   const now = new Date().toISOString();
-  const clearSummary = !!before && (before.content !== content || (before.mood ?? null) !== (mood ?? null));
+  // Mood-only saves keep the reflection; updated_at still makes it stale for regeneration.
+  const clearSummary = !!before && before.content !== content;
   const optimistic: JournalEntry = before
     ? { ...before, content, mood: mood ?? null, updated_at: now, ...photoPatch, ...(clearSummary ? { ai_summary: null, ai_summary_created_at: null } : {}) }
     : { id: `${PENDING_ID}${dateKey}`, entry_date: dateKey, content, mood: mood ?? null, created_at: now, updated_at: now, ai_summary: null, ai_summary_created_at: null, photos: nextPhotos ?? [] };
