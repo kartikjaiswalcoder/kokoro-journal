@@ -107,7 +107,7 @@ describe("Shared saved summaries", () => {
     expect(getEntry(row.entry_date)?.ai_summary).toBe(savedRow.ai_summary);
     expect(screen.getByText(`"${savedRow.ai_summary}"`)).toBeInTheDocument();
     single.mockResolvedValue({ data: { ...changed, ai_summary: "A newly calm reflection." }, error: null });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save" }));
     await waitFor(() => expect(getEntry(row.entry_date)?.ai_summary).toBe("A newly calm reflection."));
     expect(screen.getByText('"A newly calm reflection."')).toBeInTheDocument();
   });
