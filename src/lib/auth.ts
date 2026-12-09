@@ -20,7 +20,8 @@ export function useSession() {
 }
 
 export async function signOut() {
-  await supabase.auth.signOut();
+  // scope "local" ends the session in this browser only; other devices stay signed in.
+  await supabase.auth.signOut({ scope: "local" });
   try {
     ["kokoro_entries_v1", "kokoro_heading", "kokoro_longest_streak", "kokoro_photo_urls_v2"].forEach((k) =>
       localStorage.removeItem(k),
