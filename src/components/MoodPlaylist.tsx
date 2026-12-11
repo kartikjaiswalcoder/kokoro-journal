@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { DndContext, DragOverlay, MouseSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, ListMusic, Loader2, Minus, Pin, Play, Search, Shuffle } from "lucide-react";
+import { Check, ListMusic, Loader2, Minus, Pin, Play, Search, Shuffle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -266,7 +266,7 @@ export default function MoodPlaylist({ mood, playlist: saved, onSave, onPlay, on
         <div className="flex items-center justify-between gap-3 text-xs text-charcoal/55 px-1"><label htmlFor="exclude-defaults">Exclude default songs</label><Switch id="exclude-defaults" checked={playlist.excludeDefaults} onCheckedChange={(checked) => onChange(excludeDefaults(mood, playlist, checked))} className="data-[state=checked]:bg-sakura-300 data-[state=unchecked]:bg-sakura-100" /></div>
         {error && <p role="alert" className="text-xs text-sakura-700">{error}</p>}
         <Button disabled={!canPlay} className="w-full bg-sakura-400 text-primary-foreground hover:bg-sakura-500 rounded-full" onClick={play}><Play />{dirty ? "Save & Play" : "Play"}</Button>
-        <p className="playlist-tip absolute inset-x-6 sm:inset-x-8 bottom-0.5 !mt-0 text-[10px] leading-[11px] text-charcoal/30 text-center select-none"><span className="playlist-tip-label">Tip:</span> Hold songs to curate your own order, or drag them around</p>
+        <p className="playlist-tip absolute inset-x-6 sm:inset-x-8 bottom-0.5 !mt-0 text-[10px] leading-[11px] text-charcoal/30 text-center select-none"><Info size={10} strokeWidth={2} aria-label="Tip" className="playlist-tip-label inline-block align-[-1px] mr-1" />Hold songs to curate your own order, or drag them around</p>
         <Leaf size={17} className="absolute bottom-2 left-2 text-sage-200 pointer-events-none" />
       </div>
       {addedNotice && <div role="status" className="pointer-events-none absolute bottom-44 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-full bg-sakura-50 border border-sakura-100 shadow-soft px-4 py-2 text-xs text-sakura-600 flex items-center gap-2 animate-toastIn"><Check size={13} />Added to playlist</div>}
