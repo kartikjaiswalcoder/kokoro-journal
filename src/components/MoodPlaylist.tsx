@@ -41,7 +41,7 @@ function ModeButton({ mode, label, Icon, active, onToggle }: {
   const start = useRef({ x: 0, y: 0 });
   const clear = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
   useEffect(() => clear, []);
-  return <Button variant="ghost" aria-pressed={active} className={`playlist-mode flex-1 rounded-full text-xs sm:text-sm ${active ? "text-sakura-600 hover:text-sakura-600" : "bg-background/60 text-charcoal/45 hover:text-sakura-500"}`}
+  return <Button variant="ghost" aria-pressed={active} className={`playlist-mode flex-1 rounded-full text-xs sm:text-sm ${active ? "text-sakura-600 hover:text-sakura-600" : "bg-background/60 text-charcoal/45 hover:text-charcoal/45"}`}
     onPointerDown={(e) => {
       if (e.button !== 0) return;
       e.currentTarget.blur();
