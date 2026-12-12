@@ -260,7 +260,7 @@
 
 .kokoro-playlist {
   --playlist-tint: var(--color-sakura-200);
-  --playlist-mode-hover: oklab(from var(--color-sakura-50) calc(l - 0.006) a b);
+  --playlist-mode-hover: color-mix(in oklab, var(--color-sakura-100) 70%, var(--background));
   --playlist-mode-selected: oklab(from var(--color-sakura-100) calc(l - 0.016) a b);
   background: color-mix(in oklab, var(--playlist-tint) 18%, var(--background));
   border-color: color-mix(in oklab, var(--playlist-tint) 65%, var(--background));
