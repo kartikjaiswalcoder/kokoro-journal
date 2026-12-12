@@ -261,7 +261,7 @@
 .kokoro-playlist {
   --playlist-tint: var(--color-sakura-200);
   --playlist-mode-hover: oklab(from var(--color-sakura-50) calc(l - 0.006) a b);
-  --playlist-mode-selected: oklab(from var(--color-sakura-100) calc(l - 0.006) a b);
+  --playlist-mode-selected: oklab(from var(--color-sakura-100) calc(l - 0.016) a b);
   background: color-mix(in oklab, var(--playlist-tint) 18%, var(--background));
   border-color: color-mix(in oklab, var(--playlist-tint) 65%, var(--background));
 }
@@ -270,7 +270,7 @@
 .kokoro-playlist[data-mood="okay"] { --playlist-tint: var(--color-playlist-okay); }
 .kokoro-playlist[data-mood="sad"] { --playlist-tint: var(--color-playlist-sad); }
 .kokoro-playlist[data-mood="anxious"] { --playlist-tint: var(--color-playlist-anxious); }
-/* Equal lightness offsets retain the existing hover-to-selected contrast. */
+/* Selection is slightly deeper; the hover tint stays unchanged. */
 .playlist-mode:hover {
   background-color: var(--playlist-mode-hover);
 }

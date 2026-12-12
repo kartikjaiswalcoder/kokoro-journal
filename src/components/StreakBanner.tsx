@@ -3,20 +3,37 @@ import { SakuraBlossom } from "./Decor";
 import { currentStreak, getLongestStreak, subscribeLongestStreak } from "@/lib/store";
 import { useStore } from "@/lib/useStore";
 import { useEffect, useState } from "react";
+import { todayKey } from "@/lib/dates";
 
 const ENCOURAGEMENT: Record<number, string> = {
   0: "There's no rush. Your next page is always waiting. 🌸",
   1: "A first page. That's how every story begins. 🍃",
-  7: "Seven days of making space for yourself.",
-  14: "Two weeks of quiet care.",
-  30: "A whole month of meeting yourself.",
 };
+
+const WHISPERS = [
+  "Listening to what today had to say. 🍃",
+  "A quiet cup of tea for your mind.",
+  "Small moments captured before they drift away. 🌸",
+  "Returning to your pages, one quiet day at a time.",
+  "Every word is an act of gentle care.",
+];
 
 export default function StreakBanner() {
   useStore();
   const streak = currentStreak();
   const [longest, setLongest] = useState(getLongestStreak());
   const [showLongest, setShowLongest] = useState(false);
+  const [day, setDay] = useState(todayKey);
+
+  useEffect(() => {
+    const refreshDay = () => setDay(todayKey());
+    const timer = window.setInterval(refreshDay, 60_000);
+    window.addEventListener("focus", refreshDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshDay);
+    };
+  }, []);
 
   useEffect(() => {
     setLongest(getLongestStreak());
@@ -25,9 +42,7 @@ export default function StreakBanner() {
 
   const message =
     ENCOURAGEMENT[streak] ??
-    (streak >= 30
-      ? `${streak} days of gentle self-reflection.`
-      : `${streak} days of making space for yourself.`);
+    WHISPERS[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) % WHISPERS.length];
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-sakura-100 bg-gradient-to-br from-sakura-50 via-ivory-50 to-mint-100/60 shadow-soft px-5 sm:px-7 py-5 2xl:px-8 2xl:py-5">

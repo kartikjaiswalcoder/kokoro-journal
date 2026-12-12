@@ -1,4 +1,5 @@
 # Tasks
+- [x] Gently deepen only the selected playback-mode tint; rotate five daily streak whispers while preserving day 0 and day 1.
 - [x] Tighten playlist info-icon spacing while keeping the whole hint centered; add subtle Save press feedback and Ctrl/Cmd+S saving on release.
 - [x] Deepen both playback-mode tints equally, fix Delete hover red, and separate quick phone scrolling from brief-pause dragging with bounded vertical-only reordering.
 - [x] Make the centered bottom tip smaller and softer; remove the phone drag delay while preserving taps, stationary holds, and PC behavior.
