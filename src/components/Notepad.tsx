@@ -382,6 +382,45 @@ export default function Notepad({
   const longDate = formatLongDate(dateKey);
   // A brand-new page offers Save from the start (with a gentle hint if it's still empty).
   const canSave = dirty || !existing;
+  const [savePressed, setSavePressed] = useState(false);
+  const saveHeldRef = useRef(false);
+  const saveActionRef = useRef(handleSave);
+  saveActionRef.current = handleSave;
+  const saveEnabledRef = useRef(false);
+  saveEnabledRef.current = canSave && !uploading && !shielded &&
+    !confirmDiscard && !confirmDelete && !summaryOpen && !photoOpen && !pickSource;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "s" || !(e.ctrlKey || e.metaKey)) return;
+      // Never let the browser's Save Page dialog interrupt the notepad.
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat || saveHeldRef.current || !saveEnabledRef.current) return;
+      saveHeldRef.current = true;
+      setSavePressed(true);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!saveHeldRef.current || !["s", "control", "meta"].includes(e.key.toLowerCase())) return;
+      e.preventDefault();
+      e.stopPropagation();
+      saveHeldRef.current = false;
+      setSavePressed(false);
+      if (saveEnabledRef.current) saveActionRef.current();
+    };
+    const cancelHold = () => {
+      saveHeldRef.current = false;
+      setSavePressed(false);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    window.addEventListener("blur", cancelHold);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+      window.removeEventListener("blur", cancelHold);
+    };
+  }, []);
 
   return (
     <div
@@ -514,18 +553,19 @@ export default function Notepad({
               </button>
             )}
 
-            <button
+            <Button
+              variant="ghost"
               onClick={handleSave}
               disabled={!canSave || uploading}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+              className={`flex h-auto items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-150 motion-reduce:transition-none [&_svg]:size-[15px] ${
                 canSave
-                  ? "bg-sage-500 text-white hover:bg-sage-600 shadow-soft"
+                  ? `text-primary-foreground hover:text-primary-foreground hover:bg-sage-600 active:bg-sage-600 active:scale-[0.97] shadow-soft ${savePressed ? "bg-sage-600 scale-[0.97]" : "bg-sage-500"}`
                   : "bg-sage-100 text-sage-500"
-              } disabled:cursor-default`}
+              } disabled:cursor-default disabled:opacity-100`}
             >
               <Save size={15} />
               {canSave ? "Save" : "Saved"}
-            </button>
+            </Button>
 
             {existing && (
               <button

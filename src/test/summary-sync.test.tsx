@@ -26,6 +26,54 @@ async function loadRow(row = savedRow) {
 }
 
 describe("Shared saved summaries", () => {
+  it.each(["Control", "Meta"])("saves only when the held %s+S shortcut is released", async (modifier) => {
+    const row = { ...savedRow, entry_date: modifier === "Control" ? "2026-10-11" : "2026-10-12" };
+    await loadRow(row);
+    const changed = { ...row, content: "Saved on release.", ai_summary: null, ai_summary_created_at: null };
+    single.mockResolvedValue({ data: changed, error: null });
+    render(<Notepad dateKey={row.entry_date} onClose={() => {}} />);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 230)); });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: changed.content } });
+    const keys = modifier === "Control" ? { ctrlKey: true } : { metaKey: true };
+    expect(fireEvent.keyDown(window, { key: "s", ...keys })).toBe(false);
+    fireEvent.keyDown(window, { key: "s", repeat: true, ...keys });
+    expect(update).not.toHaveBeenCalled();
+    expect(getEntry(row.entry_date)?.content).toBe(row.content);
+    fireEvent.keyUp(window, { key: modifier });
+    await waitFor(() => expect(getEntry(row.entry_date)?.content).toBe(changed.content));
+    expect(update).toHaveBeenCalledTimes(1);
+    fireEvent.keyUp(window, { key: "s" });
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks Ctrl+S without writing when there are no unsaved changes", async () => {
+    const row = { ...savedRow, entry_date: "2026-10-13" };
+    await loadRow(row);
+    render(<Notepad dateKey={row.entry_date} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
+    expect(fireEvent.keyDown(window, { key: "s", ctrlKey: true })).toBe(false);
+    fireEvent.keyUp(window, { key: "s" });
+    expect(update).not.toHaveBeenCalled();
+    expect(getEntry(row.entry_date)?.content).toBe(row.content);
+  });
+
+  it("does not save on pointer press, and saves once on the released click", async () => {
+    const row = { ...savedRow, entry_date: "2026-10-14" };
+    await loadRow(row);
+    const changed = { ...row, content: "Pointer release words.", ai_summary: null, ai_summary_created_at: null };
+    single.mockResolvedValue({ data: changed, error: null });
+    render(<Notepad dateKey={row.entry_date} onClose={() => {}} />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: changed.content } });
+    const save = screen.getByRole("button", { name: "Save" });
+    fireEvent.pointerDown(save, { button: 0 });
+    expect(update).not.toHaveBeenCalled();
+    expect(getEntry(row.entry_date)?.content).toBe(row.content);
+    fireEvent.pointerUp(save, { button: 0 });
+    fireEvent.click(save);
+    await waitFor(() => expect(getEntry(row.entry_date)?.content).toBe(changed.content));
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps unsaved text until discard is explicitly chosen, including Escape dismissal", async () => {
     await loadRow();
     const close = vi.fn();

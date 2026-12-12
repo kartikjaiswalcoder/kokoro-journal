@@ -1,4 +1,5 @@
 # Tasks
+- [x] Tighten playlist info-icon spacing while keeping the whole hint centered; add subtle Save press feedback and Ctrl/Cmd+S saving on release.
 - [x] Deepen both playback-mode tints equally, fix Delete hover red, and separate quick phone scrolling from brief-pause dragging with bounded vertical-only reordering.
 - [x] Make the centered bottom tip smaller and softer; remove the phone drag delay while preserving taps, stationary holds, and PC behavior.
 - [x] Restore pre-tip playlist divider/list height with centered bottom hint; tighten label-only glow, enable full-row phone dragging without text selection, toggle active playback modes off, and disable writing-field spellcheck.

@@ -63,3 +63,4 @@ use the editor.
 - Notepad and FutureDayNotice absorb pointer input for ~220ms after mount so a calendar double-click's trailing click never selects text or triggers buttons; opening itself is never delayed.
 - The calendar selector stays visible once shown (no click-away hiding) so it always marks the last selected day.
 - Notepad chrome is select-none; only the writing textarea is selectable.
+- Keep Save shortcuts in Notepad to isolate the open draft.
