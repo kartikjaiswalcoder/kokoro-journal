@@ -9,7 +9,10 @@ export default function SignIn() {
   async function google() {
     setBusy(true);
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+const result = await supabase.auth.signInWithOAuth({
+  provider: "google",
+  options: { redirectTo: window.location.origin }
+});
     if (result.error) {
       setError("Couldn't sign you in. Please try again.");
       setBusy(false);
