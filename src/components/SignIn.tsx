@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { lovable } from "@/integrations/lovable";
 import { SakuraBlossom, Leaf } from "./Decor";
