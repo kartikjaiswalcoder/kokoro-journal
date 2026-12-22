@@ -6,7 +6,12 @@ export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "SIGNED_IN") {
+        try {
+          localStorage.removeItem("kokoro:music");
+        } catch {}
+      }
       setSession(s);
       setLoading(false);
     });
