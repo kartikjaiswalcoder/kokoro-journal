@@ -145,20 +145,21 @@ export class DualDeck {
   }
 
   // Load a song on the standby deck without making it audible.
-  private prepare(videoId: string, start: number): number {
+  private prepare(videoId: string, start?: number): number {
     const s = 1 - this.active;
     const d = this.deck(s);
     if (!d.player) return s;
     if (d.videoId === videoId && !d.failed) {
-      if (Math.abs(d.start - start) > 1) {
+      if (start !== undefined && Math.abs(d.start - start) > 1) {
         d.player.seekTo(start, true);
         d.start = start;
       }
       return s;
     }
-    Object.assign(d, { videoId, start, warming: true, buffered: false, failed: false, selfPaused: false });
+    const startAt = start ?? 0;
+    Object.assign(d, { videoId, start: startAt, warming: true, buffered: false, failed: false, selfPaused: false });
     d.player.mute();
-    d.player.loadVideoById({ videoId, startSeconds: start });
+    d.player.loadVideoById({ videoId, startSeconds: startAt });
     return s;
   }
 
@@ -192,7 +193,7 @@ export class DualDeck {
   warm(videoId: string) {
     if (this.pendingSwap !== null) return;
     if (this.deck(this.active).videoId === videoId && !this.deck(this.active).failed) return;
-    this.prepare(videoId, 0);
+    this.prepare(videoId);
   }
 
   load(videoId: string, { play, start }: { play: boolean; start?: number | undefined }) {
@@ -210,7 +211,7 @@ export class DualDeck {
       else this.pause();
       return;
     }
-    const target = this.prepare(videoId, start ?? 0);
+    const target = this.prepare(videoId, start);
     const t = this.deck(target);
     if (!play) {
       this.wantPlay = false;
