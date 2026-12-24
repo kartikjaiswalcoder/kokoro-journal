@@ -283,6 +283,11 @@ export default function MusicPlayer() {
     const currentMood = moodRef.current;
     const current = trackRef.current;
     if (!currentMood || !current) return;
+    if (direction < 0 && (deckRef.current?.time().current ?? 0) > 2) {
+      deckRef.current?.seek(0);
+      setCurrentTime(0);
+      return;
+    }
     const { list, queue } = currentQueue(currentMood);
     let next: MusicTrack | undefined;
     if (direction < 0 && list.mode === "random") {
