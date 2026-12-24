@@ -9,8 +9,12 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authFailure = await authenticateCronRequest(request);
-        if (authFailure) return authFailure;
+        const customSecret = process.env["REMINDER_CRON_SECRET"];
+        const token = /^Bearer ([^\s,]+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
+        if (!(customSecret && token === customSecret)) {
+          const authFailure = await authenticateCronRequest(request);
+          if (authFailure) return authFailure;
+        }
 
 const { getExternalAdmin } = await import("@/lib/external-admin.server");
 const supabaseAdmin = getExternalAdmin();
