@@ -12,7 +12,8 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
         const authFailure = await authenticateCronRequest(request);
         if (authFailure) return authFailure;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+const { getExternalAdmin } = await import("@/lib/external-admin.server");
+const supabaseAdmin = getExternalAdmin();
         const { sendPush } = await import("@/lib/push.server");
         const { data: settings, error } = await supabaseAdmin
           .from("app_settings")
