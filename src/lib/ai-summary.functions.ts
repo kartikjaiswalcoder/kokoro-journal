@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireExternalAuth } from "./external-auth";
 import { summarizeEntry } from "./summary.server";
 
 const MOOD_KEYS = ["happy", "excited", "calm", "okay", "sad", "anxious"] as const;
