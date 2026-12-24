@@ -504,6 +504,7 @@ export default function Notepad({
           <div className="relative px-6 sm:px-8 pt-5 pb-2">
             <textarea
               ref={textareaRef}
+              autoFocus
               spellCheck={false}
               autoCorrect="off"
               data-gramm="false"
