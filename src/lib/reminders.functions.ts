@@ -11,7 +11,7 @@ const subscriptionSchema = z.object({
 // Links this browser's notification subscription to the signed-in person. An endpoint
 // belongs to one browser, so a previous owner (another account on the same device) is replaced.
 export const savePushSubscription = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+    .middleware([requireExternalAuth])
   .inputValidator(subscriptionSchema)
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -25,7 +25,7 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   });
 
 export const sendTestReminder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+    .middleware([requireExternalAuth])
   .handler(async ({ context }) => {
     const { data: subs, error } = await context.supabase.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", context.userId);
     if (error) throw new Error("Couldn't send a test right now.");
