@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireExternalAuth } from "./external-auth";
 import { sendPush } from "./push.server";
 
 const subscriptionSchema = z.object({
