@@ -94,12 +94,12 @@ function center(i: 0 | 1, idx: number, smooth: boolean) {
         <Clock size={14} className="text-charcoal/60" />
       </button>
       {open && (
-<div
-  ref={listRefs[i]}
-  onScroll={(e) => onScroll(i, e.currentTarget.scrollTop)}
-  className="relative h-40 w-12 overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-  style={{ paddingBlock: `${(160 - ROW) / 2}px` }}
->
+        <div
+          ref={panelRef}
+          tabIndex={-1}
+          onKeyDown={onKey}
+          className="absolute left-0 top-full z-50 mt-2 flex gap-1 rounded-2xl border border-sakura-100 bg-white/95 p-2 shadow-soft backdrop-blur-sm outline-hidden animate-fadeIn"
+        >
           {([0, 1] as const).map((i) => {
             const list = i === 0 ? HOURS : MINUTES;
             const sel = i === 0 ? h : m;
