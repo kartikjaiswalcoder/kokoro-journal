@@ -147,7 +147,8 @@ export async function loadLongestStreak(): Promise<void> {
     .select("longest_streak, streak_days")
     .maybeSingle();
   if (error) return;
-  for (const d of data?.streak_days ?? []) streakDays.add(d);
+streakDays.clear();
+for (const d of data?.streak_days ?? []) streakDays.add(d);
   streakDaysLoaded = true;
   recordStreakDays();
   try {
