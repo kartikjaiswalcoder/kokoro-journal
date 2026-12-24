@@ -150,7 +150,7 @@ export class DualDeck {
     const d = this.deck(s);
     if (!d.player) return s;
     if (d.videoId === videoId && !d.failed) {
-      if (start !== undefined && Math.abs(d.start - start) > 1) {
+      if (start !== undefined) {
         d.player.seekTo(start, true);
         d.start = start;
       }
