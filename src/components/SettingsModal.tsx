@@ -6,7 +6,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-charcoal/30 backdrop-blur-sm animate-fadeIn" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-paper border-2 border-sakura-100 p-6 animate-slideUp max-h-[calc(100dvh-2rem)] overflow-y-auto scrollbar-soft">
+      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-paper border-2 border-sakura-100 p-6 animate-slideUp">
         <div className="flex items-start justify-between">
           <h3 className="text-lg font-semibold text-charcoal">Settings</h3>
           <button
