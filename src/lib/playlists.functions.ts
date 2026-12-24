@@ -4,7 +4,7 @@ import { requireExternalAuth } from "./external-auth";
 import { moodSchema, playlistSchema } from "./playlists";
 
 export const loadPlaylists = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+    .middleware([requireExternalAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.from("mood_playlists").select("mood,songs,selected_ids,playback_mode,exclude_defaults").eq("user_id", context.userId);
     if (error) throw new Error("Your playlists couldn't be loaded. Please try again.");
@@ -12,7 +12,7 @@ export const loadPlaylists = createServerFn({ method: "POST" })
   });
 
 export const savePlaylist = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+    .middleware([requireExternalAuth])
   .inputValidator(z.object({ mood: moodSchema, playlist: playlistSchema }))
   .handler(async ({ data, context }) => {
     const songs = data.playlist.songs.filter((s) => s.mood === data.mood);
@@ -26,7 +26,7 @@ export const savePlaylist = createServerFn({ method: "POST" })
   });
 
 export const searchSongs = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+    .middleware([requireExternalAuth])
   .inputValidator(z.object({ query: z.string().trim().min(1).max(200) }))
   .handler(async ({ data }) => {
     const key = process.env['YOUTUBE_API_KEY'];
