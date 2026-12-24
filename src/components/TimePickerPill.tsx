@@ -14,11 +14,20 @@ export default function TimePickerPill({ value, onChange }: { value: string; onC
   const panelRef = useRef<HTMLDivElement>(null);
   const listRefs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const [h = "00", m = "00"] = value.split(":");
+  const valueRef = useRef(value);
+valueRef.current = value;
+const scrollTimers = useRef<[number | undefined, number | undefined]>([undefined, undefined]);
+const ignoreScrollUntil = useRef<[number, number]>([0, 0]);
+useEffect(() => () => {
+  scrollTimers.current.forEach((t) => { if (t) window.clearTimeout(t); });
+}, []);
 
-  function center(i: 0 | 1, idx: number, smooth: boolean) {
-    const el = listRefs[i]!.current;
-    if (el) el.scrollTo({ top: idx * ROW, behavior: smooth ? "smooth" : "auto" });
-  }
+function center(i: 0 | 1, idx: number, smooth: boolean) {
+  const el = listRefs[i]!.current;
+  if (!el) return;
+  ignoreScrollUntil.current[i] = Date.now() + (smooth ? 350 : 60);
+  el.scrollTo({ top: idx * ROW, behavior: smooth ? "smooth" : "auto" });
+}
 
   useEffect(() => {
     if (!open) return;
@@ -39,6 +48,21 @@ export default function TimePickerPill({ value, onChange }: { value: string; onC
     onChange(i === 0 ? `${v}:${m}` : `${h}:${v}`);
     center(i, Number(v), true);
   }
+
+  function onScroll(i: 0 | 1, top: number) {
+  if (Date.now() < ignoreScrollUntil.current[i]) return;
+  const prev = scrollTimers.current[i];
+  if (prev) window.clearTimeout(prev);
+  scrollTimers.current[i] = window.setTimeout(() => {
+    const list = i === 0 ? HOURS : MINUTES;
+    const idx = Math.max(0, Math.min(list.length - 1, Math.round(top / ROW)));
+    const next = list[idx]!;
+    const [curH = "00", curM = "00"] = valueRef.current.split(":");
+    if (next !== (i === 0 ? curH : curM)) {
+      onChange(i === 0 ? `${next}:${curM}` : `${curH}:${next}`);
+    }
+  }, 60);
+}
 
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); setOpen(false); return; }
@@ -70,12 +94,12 @@ export default function TimePickerPill({ value, onChange }: { value: string; onC
         <Clock size={14} className="text-charcoal/60" />
       </button>
       {open && (
-        <div
-          ref={panelRef}
-          tabIndex={-1}
-          onKeyDown={onKey}
-          className="absolute left-0 top-full z-50 mt-2 flex gap-1 rounded-2xl border border-sakura-100 bg-white/95 p-2 shadow-soft backdrop-blur-sm outline-hidden animate-fadeIn"
-        >
+<div
+  ref={listRefs[i]}
+  onScroll={(e) => onScroll(i, e.currentTarget.scrollTop)}
+  className="relative h-40 w-12 overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  style={{ paddingBlock: `${(160 - ROW) / 2}px` }}
+>
           {([0, 1] as const).map((i) => {
             const list = i === 0 ? HOURS : MINUTES;
             const sel = i === 0 ? h : m;
