@@ -14,8 +14,9 @@ export const savePushSubscription = createServerFn({ method: "POST" })
     .middleware([requireExternalAuth])
   .inputValidator(subscriptionSchema)
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", data.endpoint).neq("user_id", context.userId);
+const { getExternalAdmin } = await import("./external-admin.server");
+const admin = getExternalAdmin();
+await admin.from("push_subscriptions").delete().eq("endpoint", data.endpoint).neq("user_id", context.userId);
     const { error } = await context.supabase.from("push_subscriptions").upsert(
       { user_id: context.userId, endpoint: data.endpoint, p256dh: data.keys.p256dh, auth: data.keys.auth },
       { onConflict: "endpoint" },
