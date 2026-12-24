@@ -109,6 +109,7 @@ function center(i: 0 | 1, idx: number, smooth: boolean) {
                 <div className="pointer-events-none absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-lg bg-sakura-100/80" />
                 <div
                   ref={listRefs[i]}
+                  onScroll={(e) => onScroll(i, e.currentTarget.scrollTop)}
                   className="relative h-40 w-12 overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   style={{ paddingBlock: `${(160 - ROW) / 2}px` }}
                 >
