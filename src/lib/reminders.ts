@@ -70,6 +70,8 @@ export async function loadReminderSettings(): Promise<ReminderSettings> {
 
 export async function saveReminderTime(time: string | null): Promise<void> {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const { data: auth } = await supabase.auth.getSession();
+  const userId = auth.session?.user.id;
   const { error } = await supabase.from("app_settings").upsert(
     {
       reminder_time: time,
@@ -82,6 +84,17 @@ export async function saveReminderTime(time: string | null): Promise<void> {
     { onConflict: "user_id" },
   );
   if (error) throw error;
+  if (userId) {
+    const subsTable = supabase.from("push_subscriptions") as unknown as {
+      update: (vals: Record<string, null>) => {
+        eq: (col: string, val: string) => Promise<{ error: unknown }>;
+      };
+    };
+    const { error: subError } = await subsTable
+      .update({ reminder_sent_on: null, reminder_missed_sent_on: null })
+      .eq("user_id", userId);
+    if (subError) console.error("Couldn't reset device reminder stamps:", subError);
+  }
   set({ time });
 }
 
