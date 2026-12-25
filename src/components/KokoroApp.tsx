@@ -15,6 +15,8 @@ import FutureDayNotice from "@/components/FutureDayNotice";
 import MusicPlayer from "@/components/MusicPlayer";
 import ReminderPrompt from "@/components/ReminderPrompt";
 import DeviceReminderPrompt from "@/components/DeviceReminderPrompt";
+import { useServerFn } from "@tanstack/react-start";
+import { savePushSubscription } from "@/lib/reminders.functions";
 import {
   loadReminderSettings,
   dismissReminderPrompt,
@@ -23,6 +25,8 @@ import {
   dismissDeviceReminderPrompt,
   notificationPermission,
   isEmbedded,
+  enablePushOnThisDevice,
+  thisDeviceIsSetUp,
 } from "@/lib/reminders";
 import { shouldOfferReminderPrompt, shouldOfferDevicePrompt } from "@/lib/reminder-schedule";
 import { SakuraBlossom } from "@/components/Decor";
@@ -45,7 +49,8 @@ export default function KokoroApp() {
   // Reminder time of the account, when this device still needs to allow notifications.
   const [devicePrompt, setDevicePrompt] = useState<string | null>(null);
   const [devicePromptUser, setDevicePromptUser] = useState<string | null>(null);
-
+  const savePush = useServerFn(savePushSubscription);
+  
   useEffect(() => {
     refreshFromServer().catch((e) => {
       console.error("Failed to load entries:", e);
@@ -70,7 +75,17 @@ export default function KokoroApp() {
         const wait = Math.max(0, 3100 - (Date.now() - started));
         const time = s.time;
         if (time) {
-          // Reminders are set on this account: invite this device if it hasn't allowed notifications.
+if (notificationPermission() === "granted" && !isEmbedded()) {
+  void thisDeviceIsSetUp().then(async (ok) => {
+    if (ok) return;
+    const push = await enablePushOnThisDevice();
+    const keys = push.status === "enabled" ? push.subscription.keys : undefined;
+    if (push.status === "enabled" && push.subscription.endpoint && keys?.["p256dh"] && keys["auth"]) {
+      await savePush({ data: { endpoint: push.subscription.endpoint, keys: { p256dh: keys["p256dh"], auth: keys["auth"] } } });
+    }
+  }).catch((e) => console.error("Auto push setup failed:", e));
+  return;
+}
           const offer = shouldOfferDevicePrompt({
             reminderTime: time,
             permission: notificationPermission(),
