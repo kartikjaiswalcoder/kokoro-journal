@@ -59,7 +59,7 @@ const supabaseAdmin = getExternalAdmin();
             ? { reminder_sent_on: item.dateKey, ...(wrote.has(`${item.userId}|${item.dateKey}`) ? { reminder_missed_sent_on: item.dateKey } : {}) }
             : { reminder_missed_sent_on: item.dateKey };
           await supabaseAdmin.from("app_settings").update(update).eq("user_id", item.userId);
-          if (wrote.has(`${item.userId}|${item.dateKey}`)) continue;
+          if (item.action === "missed" && wrote.has(`${item.userId}|${item.dateKey}`)) continue;
           const message = REMINDER_MESSAGES[item.action];
           for (const sub of (subs ?? []).filter((s) => s.user_id === item.userId)) {
             const result = await sendPush(sub, { ...message, url: "/" });
