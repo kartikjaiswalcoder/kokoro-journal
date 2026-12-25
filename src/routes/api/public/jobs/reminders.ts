@@ -1,10 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
-import { reminderAction, REMINDER_MESSAGES } from "@/lib/reminder-schedule";
-import type { ReminderAction } from "@/lib/reminder-schedule";
+import {
+  FOLLOW_UP_MINUTES,
+  REMINDER_MESSAGES,
+  isValidTimeZone,
+  localClock,
+  parseReminderTime,
+} from "@/lib/reminder-schedule";
 
-// Called every minute by the scheduler: sends each person's daily reminder at their
-// chosen local time, and a gentle follow-up 15 minutes later if they still haven't written.
+type SubRow = {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  reminder_sent_on: string | null;
+  reminder_missed_sent_on: string | null;
+};
+
+// Called every minute by the scheduler: tracks delivery per device so one device
+// failing never blocks retries or marks another device as done.
 export const Route = createFileRoute("/api/public/jobs/reminders")({
   server: {
     handlers: {
@@ -16,55 +31,69 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
           if (authFailure) return authFailure;
         }
 
-const { getExternalAdmin } = await import("@/lib/external-admin.server");
-const supabaseAdmin = getExternalAdmin();
+        const { getExternalAdmin } = await import("@/lib/external-admin.server");
+        const supabaseAdmin = getExternalAdmin();
         const { sendPush } = await import("@/lib/push.server");
+
         const { data: settings, error } = await supabaseAdmin
           .from("app_settings")
-          .select("user_id,reminder_time,reminder_timezone,reminder_sent_on,reminder_missed_sent_on")
+          .select("user_id,reminder_time,reminder_timezone")
           .not("reminder_time", "is", null);
         if (error) return Response.json({ error: "settings unavailable" }, { status: 500 });
 
         const now = new Date();
-        const due: { userId: string; action: Exclude<ReminderAction, null>; dateKey: string }[] = [];
+        const due: { userId: string; action: "remind" | "missed"; dateKey: string }[] = [];
         for (const row of settings ?? []) {
-          const { action, dateKey } = reminderAction({
-            now,
-            timeZone: row.reminder_timezone ?? "UTC",
-            reminderTime: row.reminder_time,
-            sentOn: row.reminder_sent_on,
-            missedSentOn: row.reminder_missed_sent_on,
-          });
-          if (action) due.push({ userId: row.user_id, action, dateKey });
+          const target = parseReminderTime(row.reminder_time);
+          if (target === null) continue;
+          const tz = isValidTimeZone(row.reminder_timezone) ? row.reminder_timezone : "UTC";
+          const { dateKey, minutes } = localClock(now, tz);
+          const since = minutes - target;
+          if (since >= 0 && since < FOLLOW_UP_MINUTES) {
+            due.push({ userId: row.user_id, action: "remind", dateKey });
+          } else if (since >= FOLLOW_UP_MINUTES) {
+            due.push({ userId: row.user_id, action: "missed", dateKey });
+          }
         }
         if (!due.length) return Response.json({ sent: 0 });
 
-        // Nobody is nudged on a day they've already written.
+        const userIds = due.map((d) => d.userId);
+        const dateKeys = [...new Set(due.map((d) => d.dateKey))];
+
         const { data: entries } = await supabaseAdmin
           .from("journal_entries")
           .select("user_id,entry_date,content")
-          .in("user_id", due.map((d) => d.userId))
-          .in("entry_date", [...new Set(due.map((d) => d.dateKey))]);
-        const wrote = new Set((entries ?? []).filter((e) => e.content.trim()).map((e) => `${e.user_id}|${e.entry_date}`));
+          .in("user_id", userIds)
+          .in("entry_date", dateKeys);
+        const wrote = new Set(
+          (entries ?? []).filter((e) => e.content.trim()).map((e) => `${e.user_id}|${e.entry_date}`),
+        );
 
-        const { data: subs } = await supabaseAdmin
-          .from("push_subscriptions")
-          .select("id,user_id,endpoint,p256dh,auth")
-          .in("user_id", due.map((d) => d.userId));
+        const subsTable = supabaseAdmin.from("push_subscriptions") as unknown as {
+          select: (cols: string) => { in: (col: string, vals: string[]) => Promise<{ data: SubRow[] | null }> };
+          update: (vals: Record<string, string>) => { eq: (col: string, val: string) => Promise<unknown> };
+          delete: () => { eq: (col: string, val: string) => Promise<unknown> };
+        };
+        const { data: subs } = await subsTable
+          .select("id,user_id,endpoint,p256dh,auth,reminder_sent_on,reminder_missed_sent_on")
+          .in("user_id", userIds);
 
         let sent = 0;
         for (const item of due) {
-          // Mark first so an overlapping tick can't send twice.
-          const update = item.action === "remind"
-            ? { reminder_sent_on: item.dateKey, ...(wrote.has(`${item.userId}|${item.dateKey}`) ? { reminder_missed_sent_on: item.dateKey } : {}) }
-            : { reminder_missed_sent_on: item.dateKey };
-          await supabaseAdmin.from("app_settings").update(update).eq("user_id", item.userId);
           if (item.action === "missed" && wrote.has(`${item.userId}|${item.dateKey}`)) continue;
+          const col = item.action === "remind" ? "reminder_sent_on" : "reminder_missed_sent_on";
           const message = REMINDER_MESSAGES[item.action];
-          for (const sub of (subs ?? []).filter((s) => s.user_id === item.userId)) {
+          const targets = (subs ?? []).filter(
+            (s) => s.user_id === item.userId && s[col] !== item.dateKey,
+          );
+          for (const sub of targets) {
             const result = await sendPush(sub, { ...message, url: "/" });
-            if (result === "sent") sent++;
-            if (result === "gone") await supabaseAdmin.from("push_subscriptions").delete().eq("id", sub.id);
+            if (result === "sent") {
+              sent++;
+              await subsTable.update({ [col]: item.dateKey }).eq("id", sub.id);
+            } else if (result === "gone") {
+              await subsTable.delete().eq("id", sub.id);
+            }
           }
         }
         return Response.json({ sent });
