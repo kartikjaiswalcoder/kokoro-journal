@@ -68,6 +68,17 @@ type MediaHandlers = {
   onSeekTo: (seconds: number) => void;
 };
 
+const DESKTOP_TITLE_MAX = 32;
+
+const DESKTOP_TITLE_MAX = 32;
+
+function formatMediaTitle(title: string): string {
+  if (typeof navigator === "undefined") return title;
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMobile || title.length <= DESKTOP_TITLE_MAX) return title;
+  return `${title.slice(0, DESKTOP_TITLE_MAX).trimEnd()}...`;
+}
+
 export function syncMediaSession(
   mood: Mood,
   track: MusicTrack,
@@ -80,7 +91,7 @@ export function syncMediaSession(
   const artworkUrl = getMoodArtwork(mood);
 
   ms.metadata = new MediaMetadata({
-    title: track.title,
+    title: formatMediaTitle(track.title),
     artist: track.artist ? `${track.artist} · ${moodLabel}` : moodLabel,
     album: "Kokoro Journal",
     artwork: artworkUrl
