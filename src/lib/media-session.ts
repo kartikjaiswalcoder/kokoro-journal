@@ -70,8 +70,6 @@ type MediaHandlers = {
 
 const DESKTOP_TITLE_MAX = 32;
 
-const DESKTOP_TITLE_MAX = 32;
-
 function formatMediaTitle(title: string): string {
   if (typeof navigator === "undefined") return title;
   const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
