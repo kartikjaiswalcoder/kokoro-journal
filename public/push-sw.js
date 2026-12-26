@@ -10,10 +10,14 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   const title = data.title || "Kokoro · 心";
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(self.navigator.userAgent);
+  const icon = isMobile
+    ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    : "/icon-192.png";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "Your page for today is waiting 🌸",
-      icon: "/icon-192.png",
+      icon,
       badge: "/badge-96.png",
       tag: data.tag || "kokoro-reminder",
       renotify: true,
