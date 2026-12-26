@@ -14,6 +14,7 @@ import { loadYouTubeApi } from "@/lib/youtube";
 import { DualDeck } from "@/lib/player-decks";
 import { MoodGlyph } from "./MoodGlyph";
 import ScrollingSongTitle from "./ScrollingSongTitle";
+import { syncMediaSession, syncMediaPosition, clearMediaSession } from "@/lib/media-session";
 
 // The player always uses the app's sakura tokens; while a mood plays, those tokens take
 // that mood's palette app-wide (see [data-mood-theme] in styles.css).
