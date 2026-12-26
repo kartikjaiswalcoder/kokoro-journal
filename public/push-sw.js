@@ -13,7 +13,7 @@ self.addEventListener("push", (event) => {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(self.navigator.userAgent);
   const icon = isMobile
     ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-    : "/icon-192.png";
+    : "/icon-512.png";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "Your page for today is waiting 🌸",
