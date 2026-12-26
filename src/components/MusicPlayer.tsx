@@ -122,6 +122,9 @@ export default function MusicPlayer() {
       }
       setCurrentTime(time);
       setDuration(total);
+      if (trackRef.current && moodRef.current) {
+        syncMediaPosition(time, total, d.wantsPlay);
+      }
       const t = trackRef.current;
       if (t && moodRef.current) {
         localStorage.setItem(
@@ -386,6 +389,24 @@ export default function MusicPlayer() {
     deckRef.current?.seek(value);
     setCurrentTime(value);
   }
+  useEffect(() => {
+    if (!mood || !track) {
+      clearMediaSession();
+      return;
+    }
+    syncMediaSession(mood, track, playing, {
+      onPlay: () => deckRef.current?.play(),
+      onPause: () => deckRef.current?.pause(),
+      onPrev: () => advanceRef.current(-1),
+      onNext: () => advanceRef.current(1),
+      onSeekTo: (seconds) => {
+        deckRef.current?.seek(seconds);
+        setCurrentTime(seconds);
+      },
+    });
+  }, [mood, track, playing]);
+
+  useEffect(() => () => clearMediaSession(), []);
 
   const theme = mood ? PLAYER_THEME : null;
   const hasTrack = Boolean(track && ready);
